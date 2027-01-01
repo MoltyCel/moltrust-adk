@@ -113,7 +113,8 @@ def test_client_keyless_sends_no_api_key(mget, monkeypatch):
     mget.return_value = FakeResponse(200, {"trust_score": 70, "withheld": False})
     assert TrustClient().get_trust_score(DID) == 70.0
     args, kwargs = mget.call_args
-    assert args[0].endswith(f"/skill/trust-score/{DID}")
+    # Encoded since 836dc11 (M8), so a DID cannot change the request path.
+    assert args[0].endswith("/skill/trust-score/did%3Amoltrust%3A0123456789abcdef")
     assert "X-API-Key" not in kwargs["headers"]  # Tier-1 keyless
 
 
